@@ -45,7 +45,11 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-500 mb-2">Deskripsi</label>
                                 <div class="prose max-w-none p-4 bg-gray-50 rounded-md border text-gray-800">
-                                    {!! $task->description !!}
+                                    @if (strip_tags($task->description) === $task->description)
+                                        {!! nl2br(e($task->description)) !!}
+                                    @else
+                                        {!! $task->description !!}
+                                    @endif
                                 </div>
                             </div>
 

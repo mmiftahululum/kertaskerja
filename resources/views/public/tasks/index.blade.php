@@ -242,7 +242,7 @@ DAFTAR TASKS
 
     {{-- Modal untuk Tambah Child Task --}}
    <div id="createChildTaskModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
-    <div class="relative top-10 mx-auto p-4 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white">
+    <div class="relative top-10 mx-auto p-4 border w-11/12 max-w-5xl shadow-lg rounded-md bg-white">
         <div class="flex justify-between items-center pb-3 border-b">
             <h3 class="text-lg font-medium text-gray-900">Tambah Sub-Task untuk "<span id="parentTaskTitle"></span>"</h3>
             <button type="button" class="text-gray-400 hover:text-gray-500" onclick="closeCreateChildModal()">
@@ -253,7 +253,7 @@ DAFTAR TASKS
             </button>
         </div>
         <div class="mt-4">
-            <form action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <form action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4" id="childTaskForm">
                 @csrf
                 <input type="hidden" name="parent_id" id="parentTaskId">
 
@@ -267,7 +267,8 @@ DAFTAR TASKS
 
                 <div>
                     <label for="child_description" class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-                    <textarea name="description" id="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="Deskripsikan sub-task"></textarea>
+                    <input type="hidden" name="description" id="childDescription">
+                    <div id="childEditor" style="height: 220px; border: 1px solid #ccc; border-radius: 5px;"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-3">
@@ -971,6 +972,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
     // Script untuk modal child task
+    var childQuill = null;
     function openCreateChildModal(parentId, parentTitle, heatstatusid) {
         document.getElementById('parentTaskId').value = parentId;
         document.getElementById('parentTaskTitle').innerText = parentTitle;
@@ -980,13 +982,40 @@ document.addEventListener('DOMContentLoaded', function() {
         statusSelect.value = heatstatusid;
         loadChildStatuses(heatstatusid, null);
 
-
         document.getElementById('createChildTaskModal').classList.remove('hidden');
+
+        // Inisialisasi Quill editor sekali (format ql-editor seperti halaman edit)
+        if (!childQuill && typeof Quill !== 'undefined') {
+            var childToolbarOptions = [
+                ['bold', 'italic', 'underline', 'strike'],
+                ['blockquote', 'code-block'],
+                [{ 'header': 1 }, { 'header': 2 }],
+                [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                [{ 'indent': '-1' }, { 'indent': '+1' }],
+                [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                ['link', 'image'],
+                ['clean']
+            ];
+            childQuill = new Quill('#childEditor', {
+                modules: {
+                    toolbar: childToolbarOptions,
+                    imageResize: { displaySize: true }
+                },
+                theme: 'snow'
+            });
+            var childForm = document.getElementById('childTaskForm');
+            childForm.addEventListener('submit', function () {
+                document.getElementById('childDescription').value = childQuill.root.innerHTML;
+            });
+        }
     }
 
     function closeCreateChildModal() {
         document.getElementById('createChildTaskModal').classList.add('hidden');
         document.getElementById('createChildTaskModal').querySelector('form').reset();
+        if (childQuill) {
+            childQuill.setText('');
+        }
         document.getElementById('parentTaskTitle').innerText = '';
     }
 
@@ -1342,4 +1371,14 @@ html += `</div></div>`;
 function closeTaskStatusTimelineModal() {
     document.getElementById("taskStatusTimelineModal").classList.add("hidden");
 }
+</script>
+
+{{-- Quill editor untuk deskripsi Sub-Task (format ql-editor seperti halaman edit) --}}
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/scrapooo/quill-resize-module@1.0.2/dist/quill-resize-module.js"></script>
+<script>
+    if (typeof Quill !== 'undefined' && typeof QuillResizeModule !== 'undefined') {
+        Quill.register('modules/imageResize', QuillResizeModule);
+    }
 </script>
