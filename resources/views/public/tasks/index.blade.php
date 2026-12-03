@@ -670,7 +670,7 @@ document.addEventListener('DOMContentLoaded', function() {
     setupModalOutsideClick('saveBookmarkModal', closeSaveBookmarkModal);
     setupModalOutsideClick('comment-modal', closeCommentModal);
     setupModalOutsideClick('taskStatusTimelineModal', closeTaskStatusTimelineModal);
-    setupModalOutsideClick('createChildTaskModal', closeCreateChildModal);
+    // Modal Tambah Sub-Task sengaja TIDAK ditutup saat klik di luar kotak dialog.
 });
 </script>
 
@@ -990,12 +990,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('parentTaskTitle').innerText = '';
     }
 
-    window.onclick = function(event) {
-        const modal = document.getElementById('createChildTaskModal');
-        if (event.target == modal) {
-            closeCreateChildModal();
-        }
-    }
+    // Modal Tambah Sub-Task sengaja TIDAK ditutup saat klik di luar kotak dialog.
 
     // Script untuk assignment select
     document.addEventListener('DOMContentLoaded', function () {
