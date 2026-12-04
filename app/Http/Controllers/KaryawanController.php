@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\View\View;
+use Inertia\Inertia;
 
 
 class KaryawanController extends Controller
@@ -17,15 +17,26 @@ class KaryawanController extends Controller
         
     }
     
-    public function index()
+    public function index(Request $request)
     {
-        $karyawans = Karyawan::orderBy('id', 'desc')->paginate(15);
-        return view('masterdata.karyawans.index', compact('karyawans'));
+        $q = $request->input('q', '');
+        $karyawans = Karyawan::when($q, function ($query, $q) {
+            $query->where('nama_karyawan', 'like', "%{$q}%")
+                ->orWhere('nickname', 'like', "%{$q}%")
+                ->orWhere('username_git', 'like', "%{$q}%")
+                ->orWhere('email', 'like', "%{$q}%");
+        })
+            ->orderBy('id', 'desc')
+            ->paginate(15)
+            ->withQueryString();
+
+        return Inertia::render('Karyawans/Index', compact('karyawans', 'q'));
     }
 
     public function create()
     {
-        return view('masterdata.karyawans.create');
+        $sebagaiOptions = Karyawan::select('sebagai')->distinct()->whereNotNull('sebagai')->pluck('sebagai');
+        return Inertia::render('Karyawans/Create', compact('sebagaiOptions'));
     }
 
     public function store(Request $request)
@@ -46,15 +57,16 @@ class KaryawanController extends Controller
         return redirect()->route('karyawans')->with('success', 'Karyawan berhasil dibuat.');
     }
 
-    public function show()
+    public function show($id)
     {
-         $karyawan = Karyawan::findOrFail($id);
-        return view('masterdata.karyawans.show', compact('karyawan'));
+        $karyawan = Karyawan::findOrFail($id);
+        return Inertia::render('Karyawans/Show', compact('karyawan'));
     }
 
     public function edit(Karyawan $karyawan)
     {
-        return view('masterdata.karyawans.edit', compact('karyawan'));
+        $sebagaiOptions = Karyawan::select('sebagai')->distinct()->whereNotNull('sebagai')->pluck('sebagai');
+        return Inertia::render('Karyawans/Edit', compact('karyawan', 'sebagaiOptions'));
     }
 
     public function update(Request $request, Karyawan $karyawan)

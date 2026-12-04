@@ -13,7 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;        
 use Carbon\Carbon;  // <-- ditambah
-use Illuminate\Support\Collection;   
+use Illuminate\Support\Collection;
+use Inertia\Inertia;
 
 class TaskPublicController extends Controller
 {
@@ -46,7 +47,7 @@ public function index(Request $request)
     
     // Query dasar
     $validTasksQuery = Task::with([
-        'parent', 'headStatus', 'currentStatus', 'assignments', 'files',
+        'parent', 'headStatus', 'currentStatus', 'assignments', 'files', 'links',
         'comments' => fn($q) => $q->latest()->take(20),
         'comments.user'
     ]);
@@ -159,17 +160,23 @@ public function index(Request $request)
     $currentKaryawan = Karyawan::where('email', $userEmail)->first();
     $currentKaryawanId = $currentKaryawan ? $currentKaryawan->id : null; 
 
-    return view('public.tasks.index', compact(
-            'employees', 'tasks', 'childStatuses', 'headStatuses', 'currentKaryawanId',
-            'searchableTasks',
-        ))
-        ->with([
-            'filter_close' => $request->filter_close ?? null,
-            'filter_mytask' => $request->filter_mytask ?? null,
-            'selected_operator' => $operator,
-            'selected_status_ids' => $statusIds,
-            'search_query' => $searchQuery
-        ]);
+    return Inertia::render('Public/Tasks/Index', [
+        'employees' => $employees,
+        'tasks' => $tasks,
+        'childStatuses' => $childStatuses,
+        'headStatuses' => $headStatuses,
+        'currentKaryawanId' => $currentKaryawanId,
+        'searchableTasks' => $searchableTasks,
+        'filters' => [
+            'filter_close' => $filterClose,
+            'filter_mytask' => $filterMyTask,
+            'operator' => $operator,
+            'filter_assigned_to' => $filterAssignedTo,
+            'status_ids' => $statusIds,
+            'q' => $searchQuery,
+            'search_ids' => $searchIds,
+        ],
+    ]);
 }
 
 
@@ -258,7 +265,7 @@ private function buildTaskTree($tasks)
         ])->find($id);
 
         if (!$task) {
-            return redirect()->route('tasks.index')
+            return redirect()->route('public.tasks.index')
                 ->with('error', 'Tugas tidak ditemukan');
         }
 
@@ -270,8 +277,10 @@ private function buildTaskTree($tasks)
             $currentParent = $currentParent->parent;
         }
 
-        // (DIUBAH) Kirim variabel $breadcrumbs ke view
-        return view('public.tasks.view', compact('task', 'breadcrumbs'));
+        return Inertia::render('Public/Tasks/View', [
+            'task' => $task,
+            'breadcrumbs' => $breadcrumbs->values(),
+        ]);
     }
 
 
