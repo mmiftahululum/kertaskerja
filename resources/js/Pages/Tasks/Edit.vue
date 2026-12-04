@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import RichTextEditor from '@/Components/RichTextEditor.vue';
@@ -149,15 +149,18 @@ const confirmDeleteFile = async () => {
     }
 };
 
-const cancelUrl = computed(() => {
-    const qs = typeof window !== 'undefined' ? window.location.search : '';
-    return route('tasks.index') + qs;
+const page = usePage();
+const queryString = computed(() => {
+    const idx = page.url.indexOf('?');
+    return idx !== -1 ? page.url.slice(idx) : '';
 });
+
+const cancelUrl = computed(() => route('tasks.index') + queryString.value);
 
 const submit = () => {
     form.link_names = links.value.map((l) => l.name);
     form.link_urls = links.value.map((l) => l.url);
-    form._redirect_params = typeof window !== 'undefined' ? window.location.search : '';
+    form._redirect_params = queryString.value;
     form.post(route('tasks.update', props.task.id), {
         forceFormData: true,
     });

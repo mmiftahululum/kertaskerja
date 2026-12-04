@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 
 const props = defineProps({
     task: {
@@ -44,8 +44,19 @@ const formatDateTime = (val) => {
     });
 };
 
+const page = usePage();
+
+const queryString = computed(() => {
+    const idx = page.url.indexOf('?');
+    return idx !== -1 ? page.url.slice(idx) : '';
+});
+
 const backRoute = computed(() =>
-    props.isPublic ? route('public.tasks.index') : route('tasks.index')
+    (props.isPublic ? route('public.tasks.index') : route('tasks.index')) + queryString.value
+);
+
+const editRoute = computed(() =>
+    route('tasks.edit', props.task.id) + queryString.value
 );
 
 const viewRouteName = computed(() =>
@@ -66,7 +77,7 @@ const viewRouteName = computed(() =>
                         <div class="flex items-center gap-2">
                             <Link
                                 v-if="!isPublic"
-                                :href="route('tasks.edit', task.id)"
+                                :href="editRoute"
                                 class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 transition"
                             >
                                 EDIT
@@ -87,7 +98,7 @@ const viewRouteName = computed(() =>
                                 <div class="mt-2 flex items-center gap-2 text-md text-gray-700 flex-wrap bg-gray-50 p-3 rounded-md border">
                                     <template v-for="ancestor in breadcrumbs" :key="ancestor.id">
                                         <Link
-                                            :href="route(viewRouteName, ancestor.id)"
+                                            :href="route(viewRouteName, ancestor.id) + queryString"
                                             class="text-indigo-600 hover:underline"
                                         >
                                             {{ ancestor.title }}
