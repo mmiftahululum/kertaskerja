@@ -7,6 +7,14 @@
 
         <title inertia>{{ config('app.name', 'Kertas Kerja') }}</title>
 
+        <!-- PWA -->
+        <meta name="theme-color" content="#4f46e5">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Lembar Kerja">
+        <link rel="manifest" href="/manifest.webmanifest">
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link rel="icon" type="image/x-icon" href="/favicon.png">

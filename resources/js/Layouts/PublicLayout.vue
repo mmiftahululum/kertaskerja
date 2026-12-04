@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
+import PwaInstallButton from '@/Components/PwaInstallButton.vue';
 </script>
 
 <template>
@@ -21,6 +22,7 @@ import ApplicationLogo from '@/Components/ApplicationLogo.vue';
                         </Link>
                     </div>
                     <div class="flex items-center gap-4 text-sm">
+                        <PwaInstallButton />
                         <Link :href="route('login')" class="font-medium text-indigo-600 hover:text-indigo-800">
                             Masuk
                         </Link>
