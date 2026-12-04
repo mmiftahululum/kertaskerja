@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import Sortable from 'sortablejs';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
@@ -426,7 +426,11 @@ onBeforeUnmount(() => {
     }
 });
 
-const queryString = computed(() => (typeof window !== 'undefined' ? window.location.search : ''));
+const page = usePage();
+const queryString = computed(() => {
+    const idx = page.url.indexOf('?');
+    return idx !== -1 ? page.url.slice(idx) : '';
+});
 </script>
 
 <template>
