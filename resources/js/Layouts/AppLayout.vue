@@ -7,6 +7,7 @@ import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import FlashBanner from '@/Components/FlashBanner.vue';
+import PwaInstallButton from '@/Components/PwaInstallButton.vue';
 
 const showingNavigationDropdown = ref(false);
 const mobileManajemenOpen = ref(false);
@@ -150,7 +151,8 @@ const isCurrent = (pattern) => {
                     </div>
 
                     <!-- Settings Dropdown -->
-                    <div class="hidden sm:flex sm:items-center sm:ms-6" v-if="user">
+                    <div class="hidden sm:flex sm:items-center sm:gap-3 sm:ms-6" v-if="user">
+                        <PwaInstallButton />
                         <Dropdown align="right" width="48">
                             <template #trigger>
                                 <button

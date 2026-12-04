@@ -24,6 +24,72 @@ const sortedComments = computed(() => {
 
 const isHtml = (str) => /<[a-z][\s\S]*>/i.test(str || '');
 
+const escapeHtml = (str) =>
+    String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+const URL_REGEX = /(https?:\/\/[^\s<>"']+)/g;
+
+const linkifyText = (text) =>
+    escapeHtml(text).replace(
+        URL_REGEX,
+        (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
+    );
+
+const renderedDescription = computed(() => {
+    const raw = props.task.description || '';
+    if (!raw.trim()) return '-';
+
+    if (!isHtml(raw)) {
+        return linkifyText(raw);
+    }
+
+    if (typeof DOMParser === 'undefined') {
+        return raw;
+    }
+
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+
+    let node;
+    while ((node = walker.nextNode())) {
+        const parentTag = node.parentElement?.tagName;
+        if (!parentTag || ['A', 'SCRIPT', 'STYLE', 'CODE', 'PRE'].includes(parentTag)) {
+            continue;
+        }
+        if (URL_REGEX.test(node.nodeValue || '')) {
+            textNodes.push(node);
+        }
+        URL_REGEX.lastIndex = 0;
+    }
+
+    for (const textNode of textNodes) {
+        const frag = doc.createDocumentFragment();
+        const parts = (textNode.nodeValue || '').split(URL_REGEX);
+        parts.forEach((part, idx) => {
+            if (!part) return;
+            if (idx % 2 === 1) {
+                const a = doc.createElement('a');
+                a.href = part;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = part;
+                frag.appendChild(a);
+            } else {
+                frag.appendChild(doc.createTextNode(part));
+            }
+        });
+        textNode.parentNode?.replaceChild(frag, textNode);
+    }
+
+    return doc.body.innerHTML;
+});
+
 const formatDate = (val) => {
     if (!val) return '-';
     return new Date(val).toLocaleDateString('id-ID', {
@@ -112,16 +178,10 @@ const viewRouteName = computed(() =>
                             <div>
                                 <label class="block text-sm font-medium text-gray-500 mb-2">Deskripsi</label>
                                 <div
-                                    v-if="isHtml(task.description)"
-                                    class="prose max-w-none p-4 bg-gray-50 rounded-md border text-gray-800"
-                                    v-html="task.description"
+                                    class="task-description max-w-none p-4 bg-gray-50 rounded-md border text-gray-800 break-words"
+                                    :class="isHtml(task.description) ? '' : 'whitespace-pre-wrap'"
+                                    v-html="renderedDescription"
                                 ></div>
-                                <div
-                                    v-else
-                                    class="prose max-w-none p-4 bg-gray-50 rounded-md border text-gray-800 whitespace-pre-wrap"
-                                >
-                                    {{ task.description || '-' }}
-                                </div>
                             </div>
 
                             <div>
@@ -253,3 +313,25 @@ const viewRouteName = computed(() =>
         </div>
     </div>
 </template>
+
+<style scoped>
+.task-description :deep(a) {
+    color: #2563eb;
+    text-decoration: underline;
+    word-break: break-all;
+}
+
+.task-description :deep(a:hover) {
+    color: #1d4ed8;
+}
+
+.task-description :deep(ul) {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+}
+
+.task-description :deep(ol) {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+}
+</style>

@@ -1,0 +1,1 @@
+import{_ as t}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{c as s,o as r,r as o}from"./inertia-Br1hWZsO.js";const c={},n={class:"min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100"};function a(e,f){return r(),s("div",n,[o(e.$slots,"default")])}const _=t(c,[["render",a]]);export{_ as G};
