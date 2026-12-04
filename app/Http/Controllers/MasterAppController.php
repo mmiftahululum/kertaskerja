@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MasterApp;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class MasterAppController extends Controller
 {
@@ -19,14 +20,14 @@ class MasterAppController extends Controller
         $apps = MasterApp::when($search, function($query, $search) {
             $query->where('nama_apps', 'like', "%{$search}%")
                   ->orWhere('gitaws', 'like', "%{$search}%");
-        })->paginate(10);
+        })->paginate(10)->withQueryString();
 
-        return view('masterdata.masterapps.index', compact('apps', 'search'));
+        return Inertia::render('MasterApps/Index', compact('apps', 'search'));
     }
 
     public function create()
     {
-        return view('masterdata.masterapps.create');
+        return Inertia::render('MasterApps/Form');
     }
 
     public function store(Request $request)
@@ -52,7 +53,7 @@ class MasterAppController extends Controller
     public function edit($id)
     {
         $data = MasterApp::findOrFail($id);
-        return view('masterdata.masterapps.create', compact('data'));
+        return Inertia::render('MasterApps/Form', compact('data'));
     }
 
     public function update(Request $request, $id)

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\UserTodo;
+use Inertia\Inertia;
 
 class UserTodoController extends Controller
 {
@@ -34,9 +35,15 @@ class UserTodoController extends Controller
         // 3. Gabungkan keduanya
         // To-do yang belum selesai akan ada di bagian atas,
         // diikuti oleh 20 to-do yang baru saja selesai.
-        $todos = $incompleteTodos->merge($completedTodos);
+        $todos = $incompleteTodos->merge($completedTodos)->map(function ($todo) {
+            $data = $todo->toArray();
+            if ($todo->task) {
+                $data['task']['parent_path'] = $todo->task->getParentPathString();
+            }
+            return $data;
+        })->values();
 
-        return view('todos.index', compact('todos'));
+        return Inertia::render('Todos/Index', compact('todos'));
     }
     /**
      * Menandai to-do sebagai selesai

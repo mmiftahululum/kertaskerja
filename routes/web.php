@@ -12,6 +12,7 @@ use App\Http\Controllers\TimesheetController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\UserTodoController;
+use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,7 +26,11 @@ use App\Http\Controllers\UserTodoController;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return Inertia::render('Welcome', [
+        'canLogin' => Route::has('login'),
+        'canRegister' => Route::has('register'),
+        'currentYear' => now()->year,
+    ]);
 });
 
  Route::get('tasks/{task}/comments', function (App\Models\Task $task) {
@@ -49,7 +54,7 @@ Route::get('/pub/tasks/view/{task}', [TaskPublicController::class, 'show'])->nam
 
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

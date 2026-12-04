@@ -25,6 +25,11 @@ class TaskFile extends Model
         'uploaded_at' => 'datetime',
     ];
 
+    protected $appends = [
+        'file_type',
+        'formatted_size',
+    ];
+
      public function getFileTypeAttribute(): string
     {
         $mime = $this->mime_type;
@@ -56,6 +61,9 @@ class TaskFile extends Model
 
      public function getFormattedSizeAttribute()
     {
+        if (!$this->file_path || !Storage::exists($this->file_path)) {
+            return '0 bytes';
+        }
         $bytes = Storage::size($this->file_path);
         if ($bytes >= 1048576) {
             return number_format($bytes / 1048576, 2) . ' MB';

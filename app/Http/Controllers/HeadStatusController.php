@@ -5,18 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\HeadStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class HeadStatusController extends Controller
 {
     public function index()
     {
         $headStatuses = HeadStatus::with('childStatuses')->get();
-        return view('masterdata.headstatus.index', compact('headStatuses'));
+        return Inertia::render('HeadStatus/Index', compact('headStatuses'));
     }
 
     public function create()
     {
-        return view('masterdata.headstatus.create');
+        return Inertia::render('HeadStatus/Create');
     }
 
     public function store(Request $request)
@@ -39,7 +40,7 @@ class HeadStatusController extends Controller
 
     public function edit(HeadStatus $headStatus)
     {
-        return view('masterdata.headstatus.edit', compact('headStatus'));
+        return Inertia::render('HeadStatus/Edit', compact('headStatus'));
     }
 
     public function update(Request $request, HeadStatus $headStatus)

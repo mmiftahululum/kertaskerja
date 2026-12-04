@@ -5,19 +5,21 @@ namespace App\Http\Controllers;
 use App\Models\ChildStatus;
 use App\Models\HeadStatus;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class ChildStatusController extends Controller
 {
     public function index()
     {
         $childStatuses = ChildStatus::with('headStatus')->get();
-        return view('masterdata.childstatus.index', compact('childStatuses'));
+        return Inertia::render('ChildStatus/Index', compact('childStatuses'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $headStatuses = HeadStatus::all();
-        return view('masterdata.childstatus.create', compact('headStatuses'));
+        $selectedHeadStatusId = $request->query('head_status_id', '');
+        return Inertia::render('ChildStatus/Create', compact('headStatuses', 'selectedHeadStatusId'));
     }
 
     public function store(Request $request)
@@ -47,7 +49,7 @@ class ChildStatusController extends Controller
     public function edit(ChildStatus $childStatus)
     {
         $headStatuses = HeadStatus::all();
-        return view('masterdata.childstatus.edit', compact('childStatus', 'headStatuses'));
+        return Inertia::render('ChildStatus/Edit', compact('childStatus', 'headStatuses'));
     }
 
     public function update(Request $request, ChildStatus $childStatus)

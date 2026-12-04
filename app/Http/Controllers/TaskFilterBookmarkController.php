@@ -14,12 +14,12 @@ class TaskFilterBookmarkController extends Controller
     {
         $request->validate([
             'bookmark_name' => 'required|string|max:100',
-            'filters' => 'required|array'
+            'filters' => 'nullable|array'
         ]);
 
         Auth::user()->taskFilterBookmarks()->create([
             'name' => $request->bookmark_name,
-            'filters' => $request->filters,
+            'filters' => $request->input('filters', []),
         ]);
 
         return back()->with('success', 'Filter berhasil disimpan sebagai bookmark!');

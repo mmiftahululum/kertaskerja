@@ -8,6 +8,7 @@ use App\Models\Task;
 use App\Models\Timesheet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class TimesheetController extends Controller
 {
@@ -18,7 +19,7 @@ class TimesheetController extends Controller
             ->orderBy('tanggal', 'desc')
             ->paginate(20);
 
-        return view('timesheets.index', compact('timesheets'));
+        return Inertia::render('Timesheets/Index', compact('timesheets'));
     }
 
     // Menampilkan timesheet milik karyawan yang sedang login
@@ -37,7 +38,7 @@ class TimesheetController extends Controller
             ->orderBy('tanggal', 'desc')
             ->paginate(20);
 
-        return view('timesheets.mine', compact('timesheets', 'karyawan'));
+        return Inertia::render('Timesheets/Mine', compact('timesheets', 'karyawan'));
     }
 
     // Menampilkan form untuk membuat timesheet baru
@@ -61,8 +62,9 @@ public function create(Request $request) // Tambahkan Request $request
 
     // (BARU) Ambil task_id dari request jika ada
     $selectedTaskId = $request->input('task_id');
+    $today = now()->format('Y-m-d');
 
-    return view('timesheets.create', compact('tasks', 'selectedTaskId'));
+    return Inertia::render('Timesheets/Create', compact('tasks', 'selectedTaskId', 'today'));
 }
 
     // Menyimpan data timesheet baru

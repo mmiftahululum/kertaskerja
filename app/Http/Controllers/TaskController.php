@@ -13,7 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;        
 use Carbon\Carbon;  // <-- ditambah
-use Illuminate\Support\Collection;   
+use Illuminate\Support\Collection;
+use Inertia\Inertia;
 
 class TaskController extends Controller
 {
@@ -46,7 +47,7 @@ public function index(Request $request)
     
     // Query dasar
     $validTasksQuery = Task::with([
-        'parent', 'headStatus', 'currentStatus', 'assignments', 'files',
+        'parent', 'headStatus', 'currentStatus', 'assignments', 'files', 'links',
         'comments' => fn($q) => $q->latest()->take(20),
         'comments.user'
     ]);
@@ -161,17 +162,24 @@ public function index(Request $request)
     
     $bookmarks = Auth::user()->taskFilterBookmarks()->orderBy('name')->get();
 
-    return view('tasks.index', compact(
-            'employees', 'tasks', 'childStatuses', 'headStatuses', 'currentKaryawanId',
-            'searchableTasks','bookmarks'
-        ))
-        ->with([
-            'filter_close' => $request->filter_close ?? null,
-            'filter_mytask' => $request->filter_mytask ?? null,
-            'selected_operator' => $operator,
-            'selected_status_ids' => $statusIds,
-            'search_query' => $searchQuery
-        ]);
+    return Inertia::render('Tasks/Index', [
+        'employees' => $employees,
+        'tasks' => $tasks,
+        'childStatuses' => $childStatuses,
+        'headStatuses' => $headStatuses,
+        'currentKaryawanId' => $currentKaryawanId,
+        'searchableTasks' => $searchableTasks,
+        'bookmarks' => $bookmarks,
+        'filters' => [
+            'filter_close' => $filterClose,
+            'filter_mytask' => $filterMyTask,
+            'operator' => $operator,
+            'filter_assigned_to' => $filterAssignedTo,
+            'status_ids' => $statusIds,
+            'q' => $searchQuery,
+            'search_ids' => $searchIds,
+        ],
+    ]);
 }
 
   /* ------------------------------------------------------------------
@@ -277,21 +285,22 @@ private function buildTaskTree($tasks)
             $currentParent = $currentParent->parent;
         }
 
-        // (DIUBAH) Kirim variabel $breadcrumbs ke view
-        return view('tasks.view', compact('task', 'breadcrumbs'));
+        return Inertia::render('Tasks/View', [
+            'task' => $task,
+            'breadcrumbs' => $breadcrumbs->values(),
+        ]);
     }
 
     /**
      * Menampilkan form buat tugas baru
-     *
-     * @return \Illuminate\View\View
      */
     public function create()
     {
         $headStatuses = HeadStatus::select('id', 'head_status_name')->get();
         $employees = Karyawan::select('id', 'nama_karyawan')->get();
+        $today = now()->format('Y-m-d');
 
-        return view('tasks.create', compact('headStatuses', 'employees'));
+        return Inertia::render('Tasks/Create', compact('headStatuses', 'employees', 'today'));
     }
 
     /**
@@ -495,7 +504,12 @@ public function reorder(Request $request)
         $headStatuses = HeadStatus::select('id', 'head_status_name')->get();
         $employees = Karyawan::select('id', 'nama_karyawan', 'nickname')->get();
 
-        return view('tasks.edit', compact('task', 'headStatuses', 'employees', 'mTasks'));
+        return Inertia::render('Tasks/Edit', [
+            'task' => $task,
+            'headStatuses' => $headStatuses,
+            'employees' => $employees,
+            'mTasks' => $mTasks->values(),
+        ]);
     }
 
 

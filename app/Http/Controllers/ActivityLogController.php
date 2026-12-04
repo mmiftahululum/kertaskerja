@@ -5,6 +5,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Spatie\Activitylog\Models\Activity;
 
 class ActivityLogController extends Controller
@@ -16,6 +17,6 @@ class ActivityLogController extends Controller
             ->latest()
             ->paginate(20);
 
-        return view('logs.index', compact('activities'));
+        return Inertia::render('Logs/Index', compact('activities'));
     }
 }
