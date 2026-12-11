@@ -7,6 +7,7 @@ import RichTextEditor from '@/Components/RichTextEditor.vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InputError from '@/Components/InputError.vue';
 import ConfirmModal from '@/Components/ConfirmModal.vue';
+import { useSaveShortcut } from '@/composables/useSaveShortcut';
 
 const props = defineProps({
     task: {
@@ -34,6 +35,7 @@ const fileToDelete = ref(null);
 const deletingFile = ref(false);
 const breadcrumbs = ref([]);
 const loadingBreadcrumbs = ref(false);
+const formEl = ref(null);
 
 const formatDateInput = (val) => (val ? String(val).slice(0, 10) : '');
 
@@ -158,6 +160,7 @@ const queryString = computed(() => {
 const cancelUrl = computed(() => route('tasks.index') + queryString.value);
 
 const submit = () => {
+    if (form.processing) return;
     form.link_names = links.value.map((l) => l.name);
     form.link_urls = links.value.map((l) => l.url);
     form._redirect_params = queryString.value;
@@ -165,6 +168,11 @@ const submit = () => {
         forceFormData: true,
     });
 };
+
+useSaveShortcut(submit, {
+    formRef: formEl,
+    isEnabled: () => !form.processing && !fileToDelete.value,
+});
 </script>
 
 <template>
@@ -187,7 +195,7 @@ const submit = () => {
                         </ul>
                     </div>
 
-                    <form @submit.prevent="submit" class="space-y-6">
+                    <form ref="formEl" @submit.prevent="submit" class="space-y-6">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Parent Task</label>
                             <SearchableSelect
@@ -377,9 +385,10 @@ const submit = () => {
                             <button
                                 type="submit"
                                 :disabled="form.processing"
+                                title="Simpan Perubahan (Alt+S)"
                                 class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
                             >
-                                Simpan Perubahan
+                                Simpan Perubahan <span class="ml-1.5 text-xs opacity-75">(Alt+S)</span>
                             </button>
                         </div>
                     </form>

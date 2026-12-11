@@ -6,6 +6,7 @@ import Modal from '@/Components/Modal.vue';
 import RichTextEditor from '@/Components/RichTextEditor.vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InputError from '@/Components/InputError.vue';
+import { useSaveShortcut } from '@/composables/useSaveShortcut';
 
 const props = defineProps({
     show: {
@@ -30,6 +31,7 @@ const emit = defineEmits(['close']);
 
 const childStatuses = ref([]);
 const loadingChildStatuses = ref(false);
+const formEl = ref(null);
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
@@ -115,6 +117,7 @@ const onFileChange = (e) => {
 };
 
 const submit = () => {
+    if (form.processing) return;
     form.link_names = links.value.map((l) => l.name);
     form.link_urls = links.value.map((l) => l.url);
     form._redirect_params = window.location.search || '';
@@ -124,6 +127,11 @@ const submit = () => {
         onSuccess: () => emit('close'),
     });
 };
+
+useSaveShortcut(submit, {
+    formRef: formEl,
+    isEnabled: () => props.show && !form.processing,
+});
 </script>
 
 <template>
@@ -138,7 +146,7 @@ const submit = () => {
                 </button>
             </div>
 
-            <form @submit.prevent="submit" class="mt-4 space-y-4">
+            <form ref="formEl" @submit.prevent="submit" class="mt-4 space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Judul Sub-Task</label>
                     <input
@@ -275,9 +283,10 @@ const submit = () => {
                     <button
                         type="submit"
                         :disabled="form.processing"
+                        title="Simpan Sub-Task (Alt+S)"
                         class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 disabled:opacity-50"
                     >
-                        Simpan Sub-Task
+                        Simpan Sub-Task <span class="ml-1 text-xs opacity-75">(Alt+S)</span>
                     </button>
                 </div>
             </form>
