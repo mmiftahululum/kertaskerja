@@ -146,4 +146,57 @@ class SpaRoutesTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Tasks/View'));
     }
+
+    public function test_deleting_task_cascades_to_all_descendant_children(): void
+    {
+        $user = User::factory()->create();
+        $head = HeadStatus::create(['head_status_name' => 'Dev']);
+        $childStatus = ChildStatus::create([
+            'head_status_id' => $head->id,
+            'status_name' => 'Open',
+            'status_code' => 'OPEN',
+            'status_color' => '#10b981',
+        ]);
+
+        $parent = Task::create([
+            'title' => 'Parent Task',
+            'head_status_id' => $head->id,
+            'current_status_id' => $childStatus->id,
+        ]);
+        $child = Task::create([
+            'title' => 'Child Task',
+            'parent_id' => $parent->id,
+            'head_status_id' => $head->id,
+            'current_status_id' => $childStatus->id,
+        ]);
+        $grandchild = Task::create([
+            'title' => 'Grandchild Task',
+            'parent_id' => $child->id,
+            'head_status_id' => $head->id,
+            'current_status_id' => $childStatus->id,
+        ]);
+        $unrelated = Task::create([
+            'title' => 'Unrelated Task',
+            'head_status_id' => $head->id,
+            'current_status_id' => $childStatus->id,
+        ]);
+
+        $this->actingAs($user)->get(route('tasks.edit', $parent->id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Tasks/Edit')
+                ->where('childrenCount', 2)
+            );
+
+        $response = $this->actingAs($user)->delete(route('tasks.destroy', $parent->id), [
+            '_redirect_params' => '?filter_mytask=1',
+        ]);
+
+        $response->assertRedirect(route('tasks.index') . '?filter_mytask=1');
+
+        $this->assertDatabaseMissing('tasks', ['id' => $parent->id]);
+        $this->assertDatabaseMissing('tasks', ['id' => $child->id]);
+        $this->assertDatabaseMissing('tasks', ['id' => $grandchild->id]);
+        $this->assertDatabaseHas('tasks', ['id' => $unrelated->id]);
+    }
 }

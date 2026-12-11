@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import RichTextEditor from '@/Components/RichTextEditor.vue';
@@ -26,6 +26,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    childrenCount: {
+        type: Number,
+        default: 0,
+    },
 });
 
 const childStatuses = ref([]);
@@ -33,6 +37,8 @@ const loadingChildStatuses = ref(false);
 const existingFiles = ref([...(props.task.files || [])]);
 const fileToDelete = ref(null);
 const deletingFile = ref(false);
+const showDeleteTaskModal = ref(false);
+const deletingTask = ref(false);
 const breadcrumbs = ref([]);
 const loadingBreadcrumbs = ref(false);
 const formEl = ref(null);
@@ -169,9 +175,28 @@ const submit = () => {
     });
 };
 
+const deleteTaskMessage = computed(() => {
+    const base = `Apakah Anda yakin ingin menghapus tugas '${props.task.title}'?`;
+    if (props.childrenCount > 0) {
+        return `${base} ${props.childrenCount} sub-tugas di bawahnya juga akan ikut terhapus.`;
+    }
+    return base;
+});
+
+const confirmDeleteTask = () => {
+    deletingTask.value = true;
+    router.delete(route('tasks.destroy', props.task.id), {
+        data: { _redirect_params: queryString.value },
+        onFinish: () => {
+            deletingTask.value = false;
+            showDeleteTaskModal.value = false;
+        },
+    });
+};
+
 useSaveShortcut(submit, {
     formRef: formEl,
-    isEnabled: () => !form.processing && !fileToDelete.value,
+    isEnabled: () => !form.processing && !fileToDelete.value && !showDeleteTaskModal.value,
 });
 </script>
 
@@ -378,18 +403,29 @@ useSaveShortcut(submit, {
                             <p class="mt-1 text-xs text-gray-500">Ukuran file maksimal: 10MB per file.</p>
                         </div>
 
-                        <div class="flex items-center justify-end gap-3 mt-6">
-                            <Link :href="cancelUrl" class="text-sm text-gray-600 hover:text-gray-900 mr-4">
-                                Batal
-                            </Link>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mt-6">
                             <button
-                                type="submit"
-                                :disabled="form.processing"
-                                title="Simpan Perubahan (Alt+S)"
-                                class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                                type="button"
+                                @click="showDeleteTaskModal = true"
+                                :disabled="form.processing || deletingTask"
+                                class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
                             >
-                                Simpan Perubahan <span class="ml-1.5 text-xs opacity-75">(Alt+S)</span>
+                                Hapus Tugas
                             </button>
+
+                            <div class="flex items-center gap-3">
+                                <Link :href="cancelUrl" class="text-sm text-gray-600 hover:text-gray-900 mr-4">
+                                    Batal
+                                </Link>
+                                <button
+                                    type="submit"
+                                    :disabled="form.processing"
+                                    title="Simpan Perubahan (Alt+S)"
+                                    class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                                >
+                                    Simpan Perubahan <span class="ml-1.5 text-xs opacity-75">(Alt+S)</span>
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -403,6 +439,16 @@ useSaveShortcut(submit, {
             :processing="deletingFile"
             @close="fileToDelete = null"
             @confirm="confirmDeleteFile"
+        />
+
+        <ConfirmModal
+            :show="showDeleteTaskModal"
+            title="Hapus Tugas"
+            :message="deleteTaskMessage"
+            confirm-text="Ya, Hapus"
+            :processing="deletingTask"
+            @close="showDeleteTaskModal = false"
+            @confirm="confirmDeleteTask"
         />
     </AppLayout>
 </template>

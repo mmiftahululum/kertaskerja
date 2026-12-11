@@ -11,7 +11,8 @@ use App\Models\TaskStatusLog;
 use App\Models\HeadStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Auth;        
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;  // <-- ditambah
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -503,12 +504,14 @@ public function reorder(Request $request)
 
         $headStatuses = HeadStatus::select('id', 'head_status_name')->get();
         $employees = Karyawan::select('id', 'nama_karyawan', 'nickname')->get();
+        $childrenCount = count($this->collectDescendantIds([$task->id]));
 
         return Inertia::render('Tasks/Edit', [
             'task' => $task,
             'headStatuses' => $headStatuses,
             'employees' => $employees,
             'mTasks' => $mTasks->values(),
+            'childrenCount' => $childrenCount,
         ]);
     }
 
@@ -772,8 +775,14 @@ public function reorder(Request $request)
             ->with('error', 'Tugas tidak ditemukan');
         }
 
-        // Hapus menggunakan soft delete
-        $task->delete();
+        $descendantIds = $this->collectDescendantIds([$task->id]);
+
+        DB::transaction(function () use ($task, $descendantIds) {
+            if (!empty($descendantIds)) {
+                Task::whereIn('id', $descendantIds)->get()->each->delete();
+            }
+            $task->delete();
+        });
 
         return redirect($redirectUrl)
             ->with('success', 'Tugas berhasil dihapus');

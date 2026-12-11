@@ -953,7 +953,11 @@ const queryString = computed(() => {
             <ConfirmModal
                 :show="!!taskToDelete"
                 title="Hapus Tugas"
-                :message="`Apakah Anda yakin ingin menghapus tugas '${taskToDelete?.title || ''}'?`"
+                :message="
+                    taskToDelete?.children?.length
+                        ? `Apakah Anda yakin ingin menghapus tugas '${taskToDelete?.title || ''}'? Semua sub-tugas di bawahnya juga akan ikut terhapus.`
+                        : `Apakah Anda yakin ingin menghapus tugas '${taskToDelete?.title || ''}'?`
+                "
                 :processing="deletingTask"
                 @close="taskToDelete = null"
                 @confirm="confirmDeleteTask"

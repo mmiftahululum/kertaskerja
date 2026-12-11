@@ -1,1 +1,0 @@
-import{i as t,z as s,c as a,o as r,d as o,t as c}from"./inertia-DgY9l_9M.js";const n={class:"text-sm text-red-600"},p={__name:"InputError",props:{message:{type:String,default:null}},setup(e){return(i,l)=>t((r(),a("div",null,[o("p",n,c(e.message),1)],512)),[[s,e.message]])}};export{p as _};
